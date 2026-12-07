@@ -3,8 +3,9 @@
 [![GitHub Action](https://img.shields.io/badge/GitHub%20Action-folkkey%2Feu--cra--sbom--openvex--toolkit%40v1-2563eb?logo=githubactions&logoColor=white)](https://github.com/folkkey/eu-cra-sbom-openvex-toolkit/releases/tag/v1.0.0)
 [![OpenVEX](https://img.shields.io/badge/OpenVEX-v0.2.0-0f766e)](https://openvex.dev/)
 [![EU CRA](https://img.shields.io/badge/Regulation%20(EU)-2024%2F2847-1d4ed8)](https://cra.novaerp.vn/?utm_source=github_repo)
+[![PyPI: cragate](https://img.shields.io/pypi/v/cragate?logo=pypi&label=pypi%3A%20cragate)](https://pypi.org/project/cragate/)
 [![npm CLI](https://img.shields.io/npm/v/exploitfirst-sbom-guard?logo=npm&label=npx%20CLI)](https://www.npmjs.com/package/exploitfirst-sbom-guard)
-[![PyPI CLI](https://img.shields.io/pypi/v/exploitfirst?logo=pypi&label=PyPI%20CLI)](https://pypi.org/project/exploitfirst/)
+[![PyPI: exploitfirst](https://img.shields.io/pypi/v/exploitfirst?logo=pypi&label=pypi%3A%20exploitfirst)](https://pypi.org/project/exploitfirst/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 Drop-in **EU Cyber Resilience Act (Regulation (EU) 2024/2847)** reusable GitHub Action (`@v1`), spec-compliant **OpenVEX v0.2.0** generator, and open JSON dataset of all **25 EU CRA Annex III / IV product tiers & Annex I controls**, maintained by **[CRAGate](https://cra.novaerp.vn/?utm_source=github_repo)**.
@@ -106,12 +107,17 @@ Run the same Zero-PoC CISA KEV + EPSS + OSV dependency checks locally or inside 
   ```
   Package on npm: [`exploitfirst-sbom-guard`](https://www.npmjs.com/package/exploitfirst-sbom-guard)
 
-- **Python / PyPI CLI (Pure Python 3.11+ Stdlib):**
+- **Python EU CRA CLI (`cragate` on PyPI — Zero Dependencies):**
   ```bash
-  pip install exploitfirst
-  exploitfirst scan requirements.txt --fail-on-kev
-  # Or ephemeral execution via uvx / pipx:
-  uvx exploitfirst scan pyproject.toml
+  pip install cragate
+  uvx cragate --manifest package-lock.json --emit-openvex vex.json --fail-on-kev
+  ```
+  Package on PyPI: [`cragate`](https://pypi.org/project/cragate/)
+
+- **Python CISA KEV / SARIF / OpenVEX CLI (`exploitfirst==1.1.0` on PyPI):**
+  ```bash
+  pip install exploitfirst==1.1.0
+  exploitfirst --format openvex --output exploitfirst.openvex.json
   ```
   Package on PyPI: [`exploitfirst`](https://pypi.org/project/exploitfirst/)
 
@@ -119,12 +125,13 @@ Run the same Zero-PoC CISA KEV + EPSS + OSV dependency checks locally or inside 
 
 ## Browser-Local EU CRA Tools & `$29` Pro Technical File Vault
 
-1. **[CRAGate — CycloneDX 1.5 SBOM & OpenVEX v0.2.0 Studio (`$29` Pro Vault & ENISA 24h Dossier)](https://cra.novaerp.vn/?utm_source=github_repo)** — Convert `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, or `pom.xml` to CycloneDX 1.5 JSON 100% in browser RAM, author `not_affected` OpenVEX v0.2.0 justifications (`component_not_present`, `vulnerable_code_not_in_execute_path`, `inline_mitigations_already_exist`), and export EU CRA Annex VII audit bundles.
-2. **[ENISA Article 14 24-Hour Early Warning & 72h Notification Builder](https://cra.novaerp.vn/enisa-24h/?utm_source=github_repo)** — Compute statutory `T+24h` Early Warning, `T+72h` Vulnerability Notification, and `T+14d` Final Report UTC deadlines (in force since **September 11, 2026**) and export structured CSIRT/ENISA dossiers.
-3. **[Local IndexedDB Technical File Vault](https://cra.novaerp.vn/vault/?utm_source=github_repo)** — Persist release SBOMs, OpenVEX statements, and conformity snapshots strictly in local browser storage with zero cloud upload of proprietary source trees.
-4. **[Annex III / IV Product Classification Wizard](https://cra.novaerp.vn/classifier/?utm_source=github_repo)** — Determine Default (Module A Self-Assessment) vs Important Class I vs Important Class II vs Critical Annex IV conformity routes.
-5. **[Continuous CISA KEV & EPSS Alerts (`$19/mo` API Key)](https://cve.novaerp.vn/alerts/?utm_source=github_repo)** — Unlock 10,000-package CI scans, webhook KEV alerts, and SOC 2 / NIS2 / CRA CSV exports.
-6. **[EU CRA Engineering Playbooks](https://cra.novaerp.vn/guides/?utm_source=github_repo)** · **[EN](https://cra.novaerp.vn/en/?utm_source=github_repo)** · **[DE](https://cra.novaerp.vn/de/?utm_source=github_repo)** · **[FR](https://cra.novaerp.vn/fr/?utm_source=github_repo)**
+1. **[CRAGate — CycloneDX 1.5 SBOM & OpenVEX v0.2.0 Studio (`$29` Pro Vault & ENISA 24h Dossier)](https://cra.novaerp.vn/?utm_source=github_repo)** — Full EU CRA compliance workspace in browser RAM.
+2. **[Standalone OpenVEX v0.2.0 Generator](https://cra.novaerp.vn/openvex-generator/?utm_source=github_repo)** & **[CycloneDX 1.5 SBOM Generator](https://cra.novaerp.vn/cyclonedx-sbom-generator/?utm_source=github_repo)** — Convert `package.json`, `package-lock.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.lock`, or `pom.xml` to CycloneDX 1.5 JSON and author `not_affected` OpenVEX v0.2.0 justifications 100% locally in browser RAM.
+3. **[ENISA Article 14 24-Hour Early Warning & 72h Notification Builder](https://cra.novaerp.vn/enisa-24h/?utm_source=github_repo)** — Compute statutory `T+24h` Early Warning, `T+72h` Vulnerability Notification, and `T+14d` Final Report UTC deadlines (in force since **September 11, 2026**) and export structured CSIRT/ENISA dossiers.
+4. **[Local IndexedDB Technical File Vault](https://cra.novaerp.vn/vault/?utm_source=github_repo)** — Persist release SBOMs, OpenVEX statements, and conformity snapshots strictly in local browser storage with zero cloud upload of proprietary source trees.
+5. **[Annex III / IV Product Classification Wizard](https://cra.novaerp.vn/classifier/?utm_source=github_repo)** — Determine Default (Module A Self-Assessment) vs Important Class I vs Important Class II vs Critical Annex IV conformity routes.
+6. **[Continuous CISA KEV & EPSS Alerts (`$19/mo` API Key)](https://cve.novaerp.vn/alerts/?utm_source=github_repo)** — Unlock 10,000-package CI scans, webhook KEV alerts, and SOC 2 / NIS2 / CRA CSV exports.
+7. **[EU CRA Engineering Playbooks](https://cra.novaerp.vn/guides/?utm_source=github_repo)** · **[EN](https://cra.novaerp.vn/en/?utm_source=github_repo)** · **[DE](https://cra.novaerp.vn/de/?utm_source=github_repo)** · **[FR](https://cra.novaerp.vn/fr/?utm_source=github_repo)**
 
 ---
 
