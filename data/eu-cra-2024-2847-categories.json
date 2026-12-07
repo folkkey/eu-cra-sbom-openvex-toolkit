@@ -1,0 +1,683 @@
+{
+  "regulation": "Regulation (EU) 2024/2847 (EU Cyber Resilience Act)",
+  "article14ReportingInForce": "2026-09-11",
+  "fullApplicabilityDate": "2027-12-11",
+  "sourceStudio": "https://cra.novaerp.vn/",
+  "count": 25,
+  "categories": [
+    {
+      "id": "default-products-with-digital-elements",
+      "slug": "default-products-with-digital-elements",
+      "name": "Default Products with Digital Elements (General Hardware & Software)",
+      "tier": "default",
+      "legalRef": "Regulation (EU) 2024/2847 Art. 3(1) & Art. 32(1)",
+      "conformityPaths": [
+        "Module A — Internal Control (Self-Assessment)",
+        "Module B+C — EU-Type Examination (Optional)",
+        "Module H — Full Quality Assurance (Optional)",
+        "European Cybersecurity Certification Scheme (Optional)"
+      ],
+      "requiresThirdPartyWithoutStandard": false,
+      "minSupportYears": 5,
+      "summary": "Baseline category covering connected hardware, commercial desktop/mobile apps, industrial IoT sensors, and remote data processing software not listed in Annex III or Annex IV (~90% of EU market products). Eligible for Module A internal self-assessment while remaining bound by all Annex I security-by-design, SBOM, and Article 14 reporting duties.",
+      "engineeringChecklist": [
+        "Maintain an up-to-date CycloneDX 1.5 or SPDX 2.3 SBOM covering all top-level and direct dependencies.",
+        "Ship with secure-by-default settings, no hardcoded default passwords, and least-privilege network exposure.",
+        "Provide signed security updates free of charge throughout the declared minimum 5-year support period.",
+        "Publish a Coordinated Vulnerability Disclosure (CVD) contact and generate Annex VII technical documentation.",
+        "Monitor CISA KEV / OSV advisories and file ENISA Article 14 notifications within 24h if actively exploited."
+      ],
+      "commonStackExamples": [
+        "TypeScript / Node.js commercial desktop or edge apps",
+        "Python telemetry & gateway services",
+        "Connected consumer IoT sensors & smart appliances",
+        "Commercial enterprise SDKs & API gateways"
+      ]
+    },
+    {
+      "id": "class-i-identity-management-pam",
+      "slug": "identity-management-pam",
+      "name": "Identity Management Systems & Privileged Access Management (PAM)",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (1) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Software and hardware managing user identities, SSO/OIDC authentication, credential federation, and privileged session elevation (including physical/logical access control readers). Requires third-party Notified Body conformity assessment unless harmonised standards or common specifications are applied in full.",
+      "engineeringChecklist": [
+        "Enforce phishing-resistant MFA (FIDO2/WebAuthn) and strong cryptographic token signing by default.",
+        "Isolate privileged credential vaults in memory and enforce strict audit logging for elevation events.",
+        "Track authentication library CVEs (e.g., JWT, OAuth2, SAML parsers) in a signed CycloneDX 1.5 SBOM.",
+        "Document conformity against applicable EU harmonised standards or schedule Module B+C / H review.",
+        "Implement automated security patch delivery without breaking active identity federation trust."
+      ],
+      "commonStackExamples": [
+        "Keycloak / Dex / OIDC & SAML identity providers",
+        "Privileged session brokers & bastion hosts",
+        "Smart badge & biometric access control software"
+      ]
+    },
+    {
+      "id": "class-i-browsers",
+      "slug": "standalone-embedded-browsers",
+      "name": "Standalone and Embedded Browsers",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (2) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Desktop, mobile, and embedded web rendering engines/runtimes (including Electron/CEF/WebView shells exposed to untrusted web content). Because browser parsing surfaces are primary entry points for remote exploits, Annex III Class I mandates strict isolation and rapid update cadence.",
+      "engineeringChecklist": [
+        "Maintain strict site isolation, OS sandboxing, and memory-safe bounds around HTML/JS/media parsers.",
+        "Pin and track Chromium/WebKit/Gecko upstream component versions inside CycloneDX 1.5 SBOMs.",
+        "Provide silent or one-click verified auto-updates with rapid CVE turnaround under 72 hours.",
+        "Disable legacy insecure TLS ciphers, mixed active content, and unauthenticated plugin APIs by default.",
+        "Maintain OpenVEX v0.2.0 exploitability statements for upstream rendering engine CVEs not reachable in embedded configurations."
+      ],
+      "commonStackExamples": [
+        "Chromium / Electron / CEF embedded runtime shells",
+        "WebKit / Gecko-based kiosk and enterprise browsers",
+        "In-app WebView containers handling external URLs"
+      ]
+    },
+    {
+      "id": "class-i-password-managers",
+      "slug": "password-managers",
+      "name": "Password Managers & Credential Vaults",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (3) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Applications, browser extensions, and local/synced vaults designed to store, generate, and autofill user passwords, passkeys, and TOTP secrets. High-value targets requiring strong key derivation, zero-knowledge storage, and strict Annex III Class I conformity verification.",
+      "engineeringChecklist": [
+        "Derive master keys using memory-hard KDFs (Argon2id) and encrypt vaults with authenticated AEAD ciphers.",
+        "Zeroize decrypted secrets from RAM promptly on lock/timeout and disable clipboard persistence where possible.",
+        "Validate origin/domain binding strictly prior to credential autofill to prevent cross-origin leakage.",
+        "Embed full cryptographic library provenance in CycloneDX 1.5 SBOMs (OpenSSL, libsodium, Ring).",
+        "Prepare Notified Body Module B+C/H evidence unless full harmonised standards compliance is demonstrated."
+      ],
+      "commonStackExamples": [
+        "Desktop & browser-extension credential managers",
+        "Passkey / FIDO2 & TOTP authenticator apps",
+        "Encrypted team secret-sharing clients"
+      ]
+    },
+    {
+      "id": "class-i-malware-detection",
+      "slug": "malware-detection-removal-software",
+      "name": "Software for Searching, Removing, or Quarantining Malicious Software",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (4) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Endpoint antivirus, anti-malware scanners, EDR agents, and quarantine utilities that execute with elevated OS privileges while inspecting untrusted binaries and archives. Compromise of the scanner itself grants systemic endpoint access.",
+      "engineeringChecklist": [
+        "Run archive/file format unpackers inside unprivileged, resource-bounded sandbox processes.",
+        "Verify cryptographic signatures on every signature database and heuristic rule update prior to loading.",
+        "Harden kernel drivers and elevated services against privilege escalation and symlink/TOCTOU races.",
+        "Publish a complete CycloneDX 1.5 SBOM covering third-party compression, PE/ELF, and regex libraries.",
+        "Maintain 24h ENISA Article 14 readiness for any actively exploited vulnerability in endpoint agent parsers."
+      ],
+      "commonStackExamples": [
+        "Endpoint Detection & Response (EDR) agents",
+        "Server malware & container image scanners",
+        "Email/gateway attachment quarantine engines"
+      ]
+    },
+    {
+      "id": "class-i-vpn-products",
+      "slug": "vpn-products",
+      "name": "Virtual Private Network (VPN) Products",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (5) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Products with digital elements providing encrypted virtual private network tunneling (WireGuard, IPsec, OpenVPN, SSL-VPN appliances and clients). Exposed perimeter interfaces make VPN gateways prime targets for zero-day exploitation.",
+      "engineeringChecklist": [
+        "Enforce modern AEAD tunnel cryptography (ChaCha20-Poly1305 / AES-GCM) and disable weak IKEv1/SSLv3 fallbacks.",
+        "Ship with kill-switch/fail-closed routing defaults and strict certificate pinning or mutual authentication.",
+        "Harden management web/API interfaces against authentication bypass and command injection.",
+        "Generate CycloneDX 1.5 SBOMs covering OpenSSL/BoringSSL, WireGuard, Go/Rust net stacks, and web UI deps.",
+        "Establish continuous CISA KEV monitoring and 24h ENISA early-warning escalation workflows."
+      ],
+      "commonStackExamples": [
+        "WireGuard / IPsec / OpenVPN enterprise concentrators",
+        "Zero-trust remote access VPN clients",
+        "Site-to-site SD-WAN encrypted gateway appliances"
+      ]
+    },
+    {
+      "id": "class-i-network-management-systems",
+      "slug": "network-management-systems",
+      "name": "Network Management Systems (NMS)",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (6) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Centralized control-plane software managing network topology, switches, Wi-Fi access points, SNMPv3/NETCONF/RESTCONF orchestration, and configuration backups across enterprise or telecom environments.",
+      "engineeringChecklist": [
+        "Enforce SNMPv3 authPriv, SSHv2/TLS 1.3, and role-based access control; disable SNMPv1/v2c/Telnet by default.",
+        "Encrypt stored device credentials, SSH keys, and configuration backups at rest with per-tenant keys.",
+        "Validate and sanitize all device telemetry inputs and topology discovery payloads before persistence.",
+        "Track full Java/Python/Node/Go control-plane dependency inventories via CycloneDX 1.5.",
+        "Verify conformity via harmonised standards or Notified Body Module B+C / H."
+      ],
+      "commonStackExamples": [
+        "Enterprise Wi-Fi & switch controllers",
+        "NETCONF / YANG / SNMPv3 network orchestrators",
+        "ISP & campus NOC monitoring platforms"
+      ]
+    },
+    {
+      "id": "class-i-siem-systems",
+      "slug": "siem-systems",
+      "name": "Security Information and Event Management (SIEM) Systems",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (7) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Platforms ingesting, normalizing, correlating, and retaining security telemetry and audit logs from enterprise assets. Because SIEMs hold sensitive security topology and privileged log forwarder credentials, compromise creates blind spots across incident response.",
+      "engineeringChecklist": [
+        "Protect log ingestion pipelines with mTLS, schema validation, and tamper-evident log integrity checks.",
+        "Keep all search index, JVM/Python/Go parser, and log-shipper components tracked in CycloneDX 1.5.",
+        "Isolate multi-tenant query execution and sanitize correlation rule expressions against injection.",
+        "Use OpenVEX v0.2.0 statements to document reachability of upstream indexing/JSON-parser CVEs.",
+        "Maintain secure remote update pipelines and 5-year minimum vulnerability handling."
+      ],
+      "commonStackExamples": [
+        "Centralized log correlation & SOC alerting suites",
+        "Syslog / OpenTelemetry security collectors",
+        "Compliance audit log archival appliances"
+      ]
+    },
+    {
+      "id": "class-i-boot-managers",
+      "slug": "boot-managers",
+      "name": "Boot Managers & Secure Bootloaders",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (8) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Pre-OS firmware/software responsible for hardware initialization, cryptographic signature verification, and OS kernel handoff (UEFI bootloaders, GRUB, U-Boot). Flaws in boot managers can bypass Secure Boot and undermine the entire hardware root of trust.",
+      "engineeringChecklist": [
+        "Verify cryptographic signatures (RSA-3072/ECDSA P-256+) on kernels, initramfs, and device trees before boot.",
+        "Implement anti-rollback counters / UEFI dbx revocation mechanisms to prevent downgrade to vulnerable loaders.",
+        "Harden filesystem, partition-table, and font/network pre-boot parsers against integer/buffer overflows.",
+        "Generate granular C/Rust component SBOMs (EDK II, U-Boot, shim, GRUB modules) in CycloneDX 1.5.",
+        "Coordinate embargoed bootloader CVE patches rapidly and publish OpenVEX advisories for downstream OEMs."
+      ],
+      "commonStackExamples": [
+        "UEFI shim & GRUB2 hardened bootloaders",
+        "Embedded Linux U-Boot verified-boot images",
+        "MCU secure boot stage-1/stage-2 loaders"
+      ]
+    },
+    {
+      "id": "class-i-pki-digital-certificates",
+      "slug": "pki-digital-certificate-issuance",
+      "name": "Public Key Infrastructure (PKI) & Digital Certificate Issuance Software",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (9) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Certificate Authority (CA), Registration Authority (RA), ACME server, OCSP/CRL responder, and internal PKI lifecycle software. Compromise undermines cryptographic identity across TLS, code signing, and mTLS device fleets.",
+      "engineeringChecklist": [
+        "Enforce HSM/PKCS#11 key storage boundaries so private CA signing keys are never exportable in plaintext.",
+        "Implement strict ACME/CSR validation, Certificate Transparency logging, and automated CRL/OCSP revocation.",
+        "Eliminate weak digest algorithms (SHA-1/MD5) and enforce minimum key sizes by default.",
+        "Maintain CycloneDX 1.5 SBOMs across ASN.1/X.509 parsers and web RA APIs.",
+        "Subject PKI products to Module B+C / H conformity unless harmonised standards are applied in full."
+      ],
+      "commonStackExamples": [
+        "Internal enterprise & IoT mTLS Certificate Authorities",
+        "ACME v2 automated certificate issuance servers",
+        "Code-signing & OCSP responder software"
+      ]
+    },
+    {
+      "id": "class-i-network-interfaces",
+      "slug": "physical-virtual-network-interfaces",
+      "name": "Physical and Virtual Network Interfaces",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (10) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "SmartNICs, Ethernet/Wi-Fi/5G adapter firmware, virtual NICs (vNICs), and packet-offload drivers bridging untrusted network frames directly into host DMA and hypervisor/kernel memory.",
+      "engineeringChecklist": [
+        "Sign NIC firmware images cryptographically and restrict PCIe/MMIO management registers from unprivileged guests.",
+        "Enforce IOMMU/DMA isolation and bounds-checked packet offload parsers (TSO, checksum, RDMA).",
+        "Provide deterministic firmware update tooling with safe rollback recovery.",
+        "Document firmware C/RTOS components and host driver packages in CycloneDX 1.5 SBOMs.",
+        "Establish 24h ENISA reporting workflows for actively exploited driver/firmware parsing vulnerabilities."
+      ],
+      "commonStackExamples": [
+        "DPU / SmartNIC embedded firmware",
+        "Wi-Fi / 5G modem network adapter drivers",
+        "Virtio / SR-IOV virtual network interface implementations"
+      ]
+    },
+    {
+      "id": "class-i-operating-systems",
+      "slug": "operating-systems",
+      "name": "Operating Systems (Desktop, Server, Mobile & Embedded OS)",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (11) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "General-purpose and embedded operating systems (commercial Linux distributions, RTOS, mobile OS, appliance OS images) responsible for process isolation, memory protection, user authentication, and system-wide patch distribution.",
+      "engineeringChecklist": [
+        "Enable ASLR, DEP/NX, stack canaries, kernel lockdown, and mandatory access control (SELinux/AppArmor) by default.",
+        "Produce complete OS-image CycloneDX 1.5 SBOMs covering kernel, libc, init, TLS stack, and base packages.",
+        "Operate signed package/OTA repositories supporting atomic updates and prompt security patching.",
+        "Ship with minimal open network ports and require explicit administrator setup instead of default passwords.",
+        "Publish OpenVEX v0.2.0 feeds for distro kernel/userspace CVEs to eliminate false-positive noise for OEMs."
+      ],
+      "commonStackExamples": [
+        "Commercial Linux / Yocto / Buildroot appliance OSes",
+        "Real-Time Operating Systems (Zephyr, FreeRTOS commercial distributions)",
+        "Desktop, workstation & industrial HMI operating systems"
+      ]
+    },
+    {
+      "id": "class-i-routers-modems-switches-security-chips",
+      "slug": "routers-modems-switches-security-chips",
+      "name": "Routers, Modems, Switches & Microcontrollers/ASICs/FPGAs with Security Functionalities",
+      "tier": "class-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class I (12) & Art. 32(2)",
+      "conformityPaths": [
+        "Module A — Internal Control (ONLY if harmonised standards, common specs, or EU scheme applied in full)",
+        "Module B+C — EU-Type Examination via Notified Body (Art. 32(2)(b))",
+        "Module H — Full Quality Assurance via Notified Body (Art. 32(2)(c))",
+        "European Cybersecurity Certification Scheme (substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Internet-facing routers, broadband/cellular modems, managed network switches, and programmable silicon (microcontrollers, ASICs, FPGAs) incorporating dedicated security functionalities such as crypto acceleration, secure boot, or hardware key storage.",
+      "engineeringChecklist": [
+        "Disable WAN-side admin interfaces and default/universal credentials; enforce unique per-device setup secrets.",
+        "Sign firmware & bitstream images and disable unauthenticated JTAG/UART debug ports in production silicon.",
+        "Track embedded Go/C/RTOS libraries (OpenWrt, lwIP, mbedTLS, Dropbear) in CycloneDX 1.5 SBOMs.",
+        "Deliver automatic or zero-touch firmware security updates for at least 5 years post-sale.",
+        "Apply harmonised standards in full or obtain Module B+C / H third-party assessment before CE marking."
+      ],
+      "commonStackExamples": [
+        "Home/SMB broadband routers & 5G CPE modems",
+        "Managed L2/L3 industrial & campus Ethernet switches",
+        "IoT gateways & secure-boot MCUs / FPGAs / ASICs"
+      ]
+    },
+    {
+      "id": "class-ii-hypervisors-container-runtimes",
+      "slug": "hypervisors-container-runtime-systems",
+      "name": "Hypervisors and Container Runtime Systems",
+      "tier": "class-ii",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class II (1) & Art. 32(3)",
+      "conformityPaths": [
+        "Module B+C — EU-Type Examination via Notified Body (Mandatory if no EU scheme)",
+        "Module H — Full Quality Assurance via Notified Body",
+        "European Cybersecurity Certification Scheme (at least substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Virtualization hypervisors and container runtime systems supporting the isolated execution of operating systems and workloads. Even if harmonised standards exist, Annex III Class II requires third-party Notified Body conformity assessment (Module B+C or H) or an EU cybersecurity certification scheme.",
+      "engineeringChecklist": [
+        "Enforce strict tenant/VM/container boundary isolation (seccomp, cgroups, namespaces, hardware VT-x/SEV).",
+        "Harden virtual device emulators and OCI runtime shims against guest-to-host breakout vulnerabilities.",
+        "Mandate Notified Body Module B+C / H conformity assessment or EUCC scheme (Module A is NOT allowed).",
+        "Publish comprehensive CycloneDX 1.5 SBOMs covering QEMU/KVM, containerd/runc, and control daemons.",
+        "Operate 24h ENISA Article 14 reporting and fast out-of-band hypervisor patch mechanisms."
+      ],
+      "commonStackExamples": [
+        "Commercial KVM / Xen / Type-1 bare-metal hypervisors",
+        "Enterprise OCI container runtimes & microVM engines",
+        "Embedded edge virtualization platforms"
+      ]
+    },
+    {
+      "id": "class-ii-firewalls-ids-ips",
+      "slug": "firewalls-ids-ips",
+      "name": "Firewalls, Intrusion Detection and Prevention Systems (IDS/IPS)",
+      "tier": "class-ii",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class II (2) & Art. 32(3)",
+      "conformityPaths": [
+        "Module B+C — EU-Type Examination via Notified Body (Mandatory if no EU scheme)",
+        "Module H — Full Quality Assurance via Notified Body",
+        "European Cybersecurity Certification Scheme (at least substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Hardware and software network firewalls, next-generation firewalls (NGFW), web application firewalls (WAF), and IDS/IPS appliances enforcing perimeter inspection and traffic blocking. Subject to mandatory third-party Notified Body assessment or EUCC.",
+      "engineeringChecklist": [
+        "Fail-closed default policy on management plane and isolate inspection data plane from control UI.",
+        "Memory-harden deep packet inspection (DPI) & TLS/HTTP/SMB protocol parsers exposed to arbitrary traffic.",
+        "Complete Notified Body Module B+C / H or EU cybersecurity certification prior to EU placement.",
+        "Maintain verifiable CycloneDX 1.5 SBOMs and OpenVEX v0.2.0 statements for rapid customer assurance.",
+        "Provide signed emergency signature and firmware updates plus 24h ENISA early warning readiness."
+      ],
+      "commonStackExamples": [
+        "NGFW perimeter firewall appliances",
+        "Industrial OT/ICS deep-packet firewalls",
+        "Network & host-based IDS/IPS sensors (Suricata/Snort appliances)"
+      ]
+    },
+    {
+      "id": "class-ii-tamper-resistant-microprocessors",
+      "slug": "tamper-resistant-microprocessors",
+      "name": "Tamper-Resistant Microprocessors",
+      "tier": "class-ii",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class II (3) & Art. 32(3)",
+      "conformityPaths": [
+        "Module B+C — EU-Type Examination via Notified Body (Mandatory if no EU scheme)",
+        "Module H — Full Quality Assurance via Notified Body",
+        "European Cybersecurity Certification Scheme (at least substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "General-purpose and specialized microprocessors engineered with physical and logical countermeasures against invasive/semi-invasive tampering, fault injection, and side-channel key extraction. Requires third-party assessment or EUCC certification.",
+      "engineeringChecklist": [
+        "Implement physical tamper meshes, voltage/clock glitch sensors, and constant-time crypto execution.",
+        "Isolate immutable ROM bootloader and fuse-locked cryptographic root keys from non-secure worlds.",
+        "Undergo Notified Body Module B+C / H or EUCC substantial+ assurance evaluation.",
+        "Provide hardware/microcode errata & CycloneDX SBOM metadata for firmware blobs bundled with silicon.",
+        "Maintain ≥5-year security errata and microcode mitigation support lifecycle."
+      ],
+      "commonStackExamples": [
+        "Confidential-computing & TEE-enabled server/edge SoCs",
+        "Payment terminal & automotive security processors",
+        "Tamper-resistant industrial cryptographic CPUs"
+      ]
+    },
+    {
+      "id": "class-ii-tamper-resistant-microcontrollers",
+      "slug": "tamper-resistant-microcontrollers",
+      "name": "Tamper-Resistant Microcontrollers",
+      "tier": "class-ii",
+      "legalRef": "Regulation (EU) 2024/2847 Annex III Class II (4) & Art. 32(3)",
+      "conformityPaths": [
+        "Module B+C — EU-Type Examination via Notified Body (Mandatory if no EU scheme)",
+        "Module H — Full Quality Assurance via Notified Body",
+        "European Cybersecurity Certification Scheme (at least substantial assurance)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Embedded microcontrollers (MCUs) featuring physical tamper resistance, secure flash/key protection, and side-channel countermeasures used in critical industrial, metering, or access-control hardware. Always requires third-party or EUCC assessment.",
+      "engineeringChecklist": [
+        "Lock flash readout/debug interfaces (SWD/JTAG) in production states via irreversible hardware lifecycle fuses.",
+        "Protect integrated AES/ECC hardware engines against DPA/EMA side-channel and laser fault attacks.",
+        "Obtain Notified Body Module B+C / H or EUCC certification (Module A prohibited under Art. 32(3)).",
+        "Track integrated ROM/SDK firmware libraries in machine-readable CycloneDX 1.5 SBOMs.",
+        "Establish coordinated errata disclosure and ENISA Article 14 notification procedures with downstream OEMs."
+      ],
+      "commonStackExamples": [
+        "TrustZone-M tamper-hardened IoT/industrial MCUs",
+        "Secure motor/medical/energy controller silicon",
+        "Root-of-trust companion security MCUs"
+      ]
+    },
+    {
+      "id": "critical-hardware-security-boxes-hsm",
+      "slug": "hardware-devices-security-boxes-hsm",
+      "name": "Hardware Devices with Security Boxes (HSMs & Hardware Crypto Appliances)",
+      "tier": "critical",
+      "legalRef": "Regulation (EU) 2024/2847 Annex IV (1) & Art. 32(4)",
+      "conformityPaths": [
+        "European Cybersecurity Certification Scheme (EUCC, substantial or high assurance under Art. 8 & Art. 32(4))",
+        "Module B+C — EU-Type Examination via Notified Body (only if no applicable EU scheme exists)",
+        "Module H — Full Quality Assurance via Notified Body (only if no applicable EU scheme exists)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Annex IV Critical hardware appliances housing dedicated physical security enclosures/boundaries for cryptographic key generation, custody, and signing (Hardware Security Modules, payment HSMs, cloud KMS hardware). Subject to mandatory European cybersecurity certification (EUCC) when adopted, or Notified Body Module B+C / H.",
+      "engineeringChecklist": [
+        "Enforce active physical tamper detection and immediate cryptographic key zeroization on enclosure breach.",
+        "Enforce split-knowledge / m-of-n quorum authentication for administrative and key-ceremony operations.",
+        "Maintain EUCC (high/substantial) certification or Notified Body Module B+C / H assessment evidence.",
+        "Publish signed CycloneDX 1.5 SBOMs for host management software, PCIe drivers, and embedded HSM firmware.",
+        "Enforce strict dual-control signed firmware upgrades and 24h ENISA critical vulnerability reporting."
+      ],
+      "commonStackExamples": [
+        "Network-attached & PCIe Hardware Security Modules (HSM)",
+        "Banking / payment PIN & EMV hardware boxes",
+        "Root-CA offline signing appliances"
+      ]
+    },
+    {
+      "id": "critical-smart-meter-gateways",
+      "slug": "smart-meter-gateways-advanced-security-devices",
+      "name": "Smart Meter Gateways & Devices for Advanced Security Purposes",
+      "tier": "critical",
+      "legalRef": "Regulation (EU) 2024/2847 Annex IV (2) & Art. 32(4)",
+      "conformityPaths": [
+        "European Cybersecurity Certification Scheme (EUCC, substantial or high assurance under Art. 8 & Art. 32(4))",
+        "Module B+C — EU-Type Examination via Notified Body (only if no applicable EU scheme exists)",
+        "Module H — Full Quality Assurance via Notified Body (only if no applicable EU scheme exists)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Annex IV Critical communication gateways operating inside smart electricity, gas, water, and heat metering infrastructures, as well as physical intrusion/security control devices serving essential grid infrastructure. Direct impact on energy grid stability requires the highest EU assurance regime.",
+      "engineeringChecklist": [
+        "Physically and cryptographically separate WAN utility telemetry interfaces from HAN/LMN consumer interfaces.",
+        "Verify mutual TLS / BSI TR-03109 / EUCC-grade device attestation using hardware-bound certificates.",
+        "Ensure atomic, rollback-safe OTA firmware updates over intermittent utility networks for 10+ year field life.",
+        "Maintain full CycloneDX 1.5 SBOM + OpenVEX v0.2.0 audit artifacts for utility operator procurement.",
+        "Pre-wire ENISA 24h & national energy CSIRT escalation playbooks for actively exploited gateway CVEs."
+      ],
+      "commonStackExamples": [
+        "Smart electricity & gas meter communication gateways (SMGW)",
+        "Substation & DER grid-edge security gateways",
+        "High-assurance utility telemetry concentrators"
+      ]
+    },
+    {
+      "id": "critical-smartcards-secure-elements",
+      "slug": "smartcards-secure-elements",
+      "name": "Smartcards or Similar Devices, Including Secure Elements",
+      "tier": "critical",
+      "legalRef": "Regulation (EU) 2024/2847 Annex IV (3) & Art. 32(4)",
+      "conformityPaths": [
+        "European Cybersecurity Certification Scheme (EUCC, substantial or high assurance under Art. 8 & Art. 32(4))",
+        "Module B+C — EU-Type Examination via Notified Body (only if no applicable EU scheme exists)",
+        "Module H — Full Quality Assurance via Notified Body (only if no applicable EU scheme exists)"
+      ],
+      "requiresThirdPartyWithoutStandard": true,
+      "minSupportYears": 5,
+      "summary": "Annex IV Critical silicon and card products — including JavaCard smartcards, eUICC/eSIMs, TPM 2.0 discrete chips, eID cards, and hardware secure elements — acting as hardware trust anchors across banking, telecom, eIDAS, and automotive ecosystems.",
+      "engineeringChecklist": [
+        "Obtain EUCC / Common Criteria EAL4+/EAL5+ (or applicable EU scheme) certification per Art. 8 & Art. 32(4).",
+        "Isolate applets/keys in hardware-enforced firewall domains with certified side-channel and glitch defenses.",
+        "Provide machine-readable CycloneDX 1.5 SBOMs for OS/JavaCard runtime and companion provisioning middleware.",
+        "Enforce cryptographic GlobalPlatform SCP03/SCP11 secure channels for post-issuance applet lifecycle.",
+        "Maintain rapid ENISA Article 14 & ecosystem-partner security advisory pipelines."
+      ],
+      "commonStackExamples": [
+        "Discrete TPM 2.0 & automotive/IoT Secure Elements",
+        "eIDAS national eID & payment EMV smartcards",
+        "Telecom UICC / eSIM hardware modules"
+      ]
+    },
+    {
+      "id": "annex-i-sbom-machine-readable",
+      "slug": "annex-i-sbom-machine-readable",
+      "name": "Machine-Readable SBOM Generation (CycloneDX 1.5 / SPDX 2.3)",
+      "tier": "annex-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex I Part II (1)",
+      "conformityPaths": [
+        "Mandatory horizontal requirement across Default, Class I, Class II, and Critical products (Annex VII Technical File)"
+      ],
+      "requiresThirdPartyWithoutStandard": false,
+      "minSupportYears": 5,
+      "summary": "Manufacturers must identify and document vulnerabilities and components contained in products with digital elements, including by drawing up a Software Bill of Materials (SBOM) in a commonly used and machine-readable format covering at the very least the top-level dependencies of the product.",
+      "engineeringChecklist": [
+        "Generate a valid CycloneDX 1.5 or SPDX 2.3 SBOM in CI/CD for every release artifact.",
+        "Include accurate Package URLs (PURLs), component versions, supplier metadata, and support-period properties.",
+        "Store SBOM snapshots inside the Annex VII Technical Documentation file (retained for 10 years or support period).",
+        "Continuously match SBOM PURLs against NVD, CISA KEV, and OSV feeds for newly disclosed vulnerabilities."
+      ],
+      "commonStackExamples": [
+        "CycloneDX 1.5 JSON (`bomFormat: CycloneDX`)",
+        "SPDX 2.3 / 3.0 JSON (`spdxVersion: SPDX-2.3`)",
+        "PURL (`pkg:npm/...`, `pkg:pypi/...`, `pkg:golang/...`, `pkg:cargo/...`)"
+      ]
+    },
+    {
+      "id": "annex-i-secure-by-default-configuration",
+      "slug": "annex-i-secure-by-default-configuration",
+      "name": "Secure-by-Default Configuration & Factory Reset Controls",
+      "tier": "annex-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex I Part I (2)(b)–(f)",
+      "conformityPaths": [
+        "Mandatory horizontal requirement across Default, Class I, Class II, and Critical products (Annex VII Technical File)"
+      ],
+      "requiresThirdPartyWithoutStandard": false,
+      "minSupportYears": 5,
+      "summary": "Products with digital elements must be made available on the market with a secure by default configuration, including the possibility to reset the product to its original state, strict authentication defaults, minimized attack surface, and confidentiality/integrity protection of data at rest and in transit.",
+      "engineeringChecklist": [
+        "Eliminate universal/hardcoded default passwords; require unique per-device credentials or first-boot provisioning.",
+        "Close unused network ports/debug endpoints and disable legacy protocols (HTTP, Telnet, TLS <1.2) out of the box.",
+        "Encrypt sensitive data at rest and protect control-plane communications with modern authenticated encryption.",
+        "Provide a documented, safe reset-to-original-state mechanism without reintroducing patched vulnerabilities."
+      ],
+      "commonStackExamples": [
+        "Unique QR-provisioned onboarding secrets",
+        "TLS 1.3 / mTLS default transport policies",
+        "Signed immutable system partitions & factory reset flows"
+      ]
+    },
+    {
+      "id": "annex-i-automated-security-updates",
+      "slug": "annex-i-automated-security-updates",
+      "name": "Automatic Security Updates & Prompt Patch Distribution",
+      "tier": "annex-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex I Part I (2)(c) & Part II (2)/(7)",
+      "conformityPaths": [
+        "Mandatory horizontal requirement across Default, Class I, Class II, and Critical products (Annex VII Technical File)"
+      ],
+      "requiresThirdPartyWithoutStandard": false,
+      "minSupportYears": 5,
+      "summary": "Products must ensure vulnerabilities can be addressed through security updates — including, where applicable, automatic security updates enabled by default with clear opt-out controls — distributed without delay, free of charge, and separated from non-security feature updates where technically feasible.",
+      "engineeringChecklist": [
+        "Deliver cryptographically signed security updates automatically by default (with user opt-out/deferral controls).",
+        "Decouple emergency security patches from commercial feature upgrades and supply them free of charge.",
+        "Implement atomic A/B update rollback so interrupted updates cannot brick field devices.",
+        "Notify users promptly of available fixes alongside plain-language remediation advisories."
+      ],
+      "commonStackExamples": [
+        "TUF / Uptane / SWUpdate / RAUC signed OTA pipelines",
+        "Separated security-only apt/container/binary channels",
+        "Signed auto-update manifests with rollback protection"
+      ]
+    },
+    {
+      "id": "annex-i-vulnerability-handling-vd-policy",
+      "slug": "annex-i-vulnerability-handling-vd-policy",
+      "name": "Vulnerability Handling, CVD Policy & OpenVEX Triage",
+      "tier": "annex-i",
+      "legalRef": "Regulation (EU) 2024/2847 Annex I Part II (3)–(6) & (8)",
+      "conformityPaths": [
+        "Mandatory horizontal requirement across Default, Class I, Class II, and Critical products (Annex VII Technical File)"
+      ],
+      "requiresThirdPartyWithoutStandard": false,
+      "minSupportYears": 5,
+      "summary": "Manufacturers must perform regular security testing and reviews, remediate vulnerabilities without delay, provide a clear Coordinated Vulnerability Disclosure (CVD) policy and contact channel, and share machine-readable exploitability context (such as OpenVEX v0.2.0) for known issues.",
+      "engineeringChecklist": [
+        "Publish a clear `security.txt` / CVD policy with PGP contact and predictable disclosure SLAs.",
+        "Run automated SAST, SCA/SBOM KEV screening, and dependency risk reviews prior to every release.",
+        "Issue OpenVEX v0.2.0 statements clarifying `not_affected` vs `affected` vs `fixed` status for upstream CVEs.",
+        "Maintain an auditable vulnerability remediation ledger linking CVE IDs, EPSS/KEV scores, and patch versions."
+      ],
+      "commonStackExamples": [
+        "RFC 9116 `/.well-known/security.txt` & CVD Portal",
+        "OpenVEX v0.2.0 (`https://openvex.dev/ns/v0.2.0`) documents",
+        "Automated CISA KEV & EPSS CI/CD compliance gates"
+      ]
+    },
+    {
+      "id": "article-14-enisa-24h-reporting",
+      "slug": "article-14-enisa-24h-reporting",
+      "name": "ENISA & CSIRT 24h Early Warning Reporting (Article 14)",
+      "tier": "annex-i",
+      "legalRef": "Regulation (EU) 2024/2847 Article 14(1)–(8)",
+      "conformityPaths": [
+        "Mandatory horizontal requirement across Default, Class I, Class II, and Critical products (Annex VII Technical File)"
+      ],
+      "requiresThirdPartyWithoutStandard": false,
+      "minSupportYears": 5,
+      "summary": "Active ahead of full CE marking (enforceable from September 11, 2026), Article 14 obligates manufacturers to report any actively exploited vulnerability or severe security incident simultaneously to ENISA and the designated national CSIRT via the Single Reporting Platform within strict 24h / 72h / 14d statutory deadlines.",
+      "engineeringChecklist": [
+        "Submit an Early Warning within 24 hours of becoming aware of an actively exploited vulnerability or severe incident.",
+        "Submit a Vulnerability/Incident Notification within 72 hours detailing affected products, nature, and mitigations.",
+        "Submit a Final Report within 14 days after a corrective/mitigating measure is available (or 1 month for severe incidents).",
+        "Notify impacted EU users under Art. 14(8) with clear defensive mitigation guidance without exposing exploit PoCs."
+      ],
+      "commonStackExamples": [
+        "ENISA Single Reporting Platform (SRP) 24h/72h/14d dossiers",
+        "National CSIRT notification escalation runbooks",
+        "CISA KEV-triggered automated UTC SLA countdown timers"
+      ]
+    }
+  ]
+}

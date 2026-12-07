@@ -1,0 +1,30 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://example.eu/vex/2026/acme-gateway-1.4.0",
+  "author": "Acme EU Software GmbH <security@example.eu>",
+  "timestamp": "2026-12-07T04:45:18.567Z",
+  "version": 1,
+  "tooling": "CRAGate OpenVEX v0.2.0 Studio",
+  "statements": [
+    {
+      "vulnerability": {
+        "@id": "https://cve.novaerp.vn/cve/CVE-2026-120705/",
+        "name": "CVE-2026-120705"
+      },
+      "timestamp": "2026-12-07T04:45:18.567Z",
+      "products": [
+        {
+          "@id": "pkg:generic/acme-gateway@1.4.0",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.geoserver/gs-wfs-core@2.27.6"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "WFS 2.0 GetFeatureById stored query endpoint is disabled at build time and blocked by ingress policy."
+    }
+  ]
+}
