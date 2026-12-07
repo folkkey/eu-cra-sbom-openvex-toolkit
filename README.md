@@ -1,49 +1,169 @@
-# EU Cyber Resilience Act (CRA) Annex III/IV Dataset & OpenVEX v0.2.0 Templates
+# EU CRA Gate — SBOM, CISA KEV & OpenVEX v0.2.0 GitHub Action + Annex III/IV Dataset
 
-Open JSON dataset of all **25 EU Cyber Resilience Act (Regulation (EU) 2024/2847)** product classification tiers & Annex I controls plus spec-compliant **OpenVEX v0.2.0** templates, maintained by **[CRAGate](https://cra.novaerp.vn/)**.
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-folkkey%2Feu--cra--sbom--openvex--toolkit%40v1-2563eb?logo=githubactions&logoColor=white)](https://github.com/folkkey/eu-cra-sbom-openvex-toolkit/releases/tag/v1.0.0)
+[![OpenVEX](https://img.shields.io/badge/OpenVEX-v0.2.0-0f766e)](https://openvex.dev/)
+[![EU CRA](https://img.shields.io/badge/Regulation%20(EU)-2024%2F2847-1d4ed8)](https://cra.novaerp.vn/?utm_source=github_repo)
+[![npm CLI](https://img.shields.io/npm/v/exploitfirst-sbom-guard?logo=npm&label=npx%20CLI)](https://www.npmjs.com/package/exploitfirst-sbom-guard)
+[![PyPI CLI](https://img.shields.io/pypi/v/exploitfirst?logo=pypi&label=PyPI%20CLI)](https://pypi.org/project/exploitfirst/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-## Free Browser-Local EU CRA Tools (Zero Manifest Upload)
+Drop-in **EU Cyber Resilience Act (Regulation (EU) 2024/2847)** reusable GitHub Action (`@v1`), spec-compliant **OpenVEX v0.2.0** generator, and open JSON dataset of all **25 EU CRA Annex III / IV product tiers & Annex I controls**, maintained by **[CRAGate](https://cra.novaerp.vn/?utm_source=github_repo)**.
 
-- **[CycloneDX 1.5 SBOM & OpenVEX v0.2.0 Studio](https://cra.novaerp.vn/)** — Convert `package.json`, `requirements.txt`, `go.mod`, or `Cargo.toml` to CycloneDX 1.5 JSON in browser RAM, screen against 420k+ CVEs & CISA KEV, and export OpenVEX v0.2.0 JSON + EU CRA Audit CSVs.
-- **[ENISA Article 14 24-Hour Early Warning Builder](https://cra.novaerp.vn/enisa-24h/)** — Compute statutory `T+24h`, `T+72h`, and `T+14d` UTC deadlines (in force since **September 11, 2026**).
-- **[Annex III / IV Product Class Wizard](https://cra.novaerp.vn/classifier/)** — Determine Default vs Important Class I vs Class II vs Critical Annex IV conformity modules.
-- **[EU CRA Engineering Playbooks](https://cra.novaerp.vn/guides/)** · **[EN](https://cra.novaerp.vn/en/)** · **[DE](https://cra.novaerp.vn/de/)** · **[FR](https://cra.novaerp.vn/fr/)**
+- **Automated OpenVEX v0.2.0 Technical File Artifact:** Parses `package.json`, `package-lock.json` (v1/v2/v3 -> CycloneDX 1.5), `requirements.txt`, CycloneDX JSON, or `go.mod` and emits a timestamped `cra-openvex.json` statement file ready for **EU CRA Annex VII** technical documentation archives.
+- **Article 14 ENISA 24-Hour Early Warning Gate:** Screens components against **420,400+ CVEs**, **1,814+ CISA Known Exploited Vulnerabilities (KEV)**, **FIRST EPSS 30-day probabilities**, and **47,000+ OSV fixed versions** — blocking merges when active CISA KEVs or high-EPSS vulnerabilities threaten EU CRA **Annex I Part I (2)(a)** & **Article 14** compliance (mandatory 24h ENISA reporting active since **September 11, 2026**).
+- **Strictly Zero-PoC:** Outputs defensive patch targets, PURL subcomponents, OpenVEX `action_statement` guidance, and statutory compliance summaries only.
+- **Browser-Local Studio & `$29` Pro Vault:** Need air-gapped browser-RAM SBOM/OpenVEX generation, Annex VII Technical File snapshots, or **ENISA Article 14 24h / 72h / 14d Dossiers** without uploading private manifests? Open **[cra.novaerp.vn](https://cra.novaerp.vn/?utm_source=github_repo)** (`$29` Pro Technical File Vault & ENISA 24h Dossier).
 
-## Included Files
+---
 
+## Quick Start: GitHub Actions Workflow (`.github/workflows/eu-cra-gate.yml`)
+
+Copy and paste into `.github/workflows/eu-cra-gate.yml`:
+
+```yaml
+name: EU Cyber Resilience Act (CRA) SBOM & OpenVEX Gate
+
+on:
+  pull_request:
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/requirements.txt"
+      - "**/go.mod"
+      - "**/*sbom*.json"
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 5 * * 1" # Weekly EU CRA Annex I Part II continuous vulnerability check
+
+permissions:
+  contents: read
+
+jobs:
+  eu-cra-compliance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run EU CRA Gate (SBOM, CISA KEV & OpenVEX 0.2.0)
+        id: cra
+        uses: folkkey/eu-cra-sbom-openvex-toolkit@v1
+        with:
+          # Supports package.json, package-lock.json, requirements.txt, CycloneDX JSON, go.mod,
+          # comma-separated paths ("package-lock.json,api/requirements.txt"), or "auto"
+          manifest-path: "auto"
+          product-name: ${{ github.repository }}
+          fail-on-kev: "true"
+          max-epss: "0.50"
+          openvex-output: "cra-openvex.json"
+          # Optional Polar Pro key (scans up to 10,000 packages per manifest)
+          api-key: ${{ secrets.CRAGATE_API_KEY }}
+
+      - name: Archive OpenVEX v0.2.0 for EU CRA Annex VII Technical File
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eu-cra-openvex-0.2.0
+          path: ${{ steps.cra.outputs.openvex-path }}
+          retention-days: 90
+```
+
+---
+
+## Action Inputs & Outputs
+
+### Inputs
+
+| Input | Default | Description |
+| :--- | :--- | :--- |
+| `manifest-path` | `package.json` | Path to `package.json`, `package-lock.json`, `requirements.txt`, CycloneDX JSON, `go.mod`, comma-separated paths, or `"auto"` |
+| `product-name` | `${{ github.repository }}` | Product with digital elements identifier recorded in OpenVEX `products[0]["@id"]` and `$GITHUB_STEP_SUMMARY` |
+| `fail-on-kev` | `true` | Exit non-zero (`exit 1`) when one or more active CISA KEV vulnerabilities are detected |
+| `max-epss` | `0.50` | Maximum permitted FIRST EPSS 30-day exploitation probability (`0.00`–`1.00`); set `"1.0"` for warn-only EPSS mode |
+| `openvex-output` | `cra-openvex.json` | File path for the generated spec-valid **OpenVEX v0.2.0** JSON artifact |
+| `api-key` | `""` | Optional Polar Pro license key (`X-Polar-License-Key`) to scan up to 10,000 packages (free tier scans 25 packages/manifest) |
+
+### Outputs
+
+| Output | Description |
+| :--- | :--- |
+| `openvex-path` | Path to the generated OpenVEX v0.2.0 JSON document |
+| `findings-count` | Total deduplicated CVE findings matched across scanned manifests |
+| `kev-count` | Number of matched findings in the CISA KEV catalog |
+| `high-epss-count` | Number of matched findings exceeding `max-epss` |
+| `enisa-article14-triggered` | `'true'` when active CISA KEVs require EU CRA Article 14(2)(a) 24-hour ENISA early warning triage |
+
+---
+
+## Local & Multi-CI CLI Tools (npm & PyPI)
+
+Run the same Zero-PoC CISA KEV + EPSS + OSV dependency checks locally or inside GitLab CI, Jenkins, Bitbucket Pipelines, or Azure DevOps:
+
+- **Node.js / npx CLI (Zero Dependencies):**
+  ```bash
+  npx exploitfirst-sbom-guard package.json --fail-on-kev
+  ```
+  Package on npm: [`exploitfirst-sbom-guard`](https://www.npmjs.com/package/exploitfirst-sbom-guard)
+
+- **Python / PyPI CLI (Pure Python 3.11+ Stdlib):**
+  ```bash
+  pip install exploitfirst
+  exploitfirst scan requirements.txt --fail-on-kev
+  # Or ephemeral execution via uvx / pipx:
+  uvx exploitfirst scan pyproject.toml
+  ```
+  Package on PyPI: [`exploitfirst`](https://pypi.org/project/exploitfirst/)
+
+---
+
+## Browser-Local EU CRA Tools & `$29` Pro Technical File Vault
+
+1. **[CRAGate — CycloneDX 1.5 SBOM & OpenVEX v0.2.0 Studio (`$29` Pro Vault & ENISA 24h Dossier)](https://cra.novaerp.vn/?utm_source=github_repo)** — Convert `package.json`, `requirements.txt`, `go.mod`, `Cargo.toml`, or `pom.xml` to CycloneDX 1.5 JSON 100% in browser RAM, author `not_affected` OpenVEX v0.2.0 justifications (`component_not_present`, `vulnerable_code_not_in_execute_path`, `inline_mitigations_already_exist`), and export EU CRA Annex VII audit bundles.
+2. **[ENISA Article 14 24-Hour Early Warning & 72h Notification Builder](https://cra.novaerp.vn/enisa-24h/?utm_source=github_repo)** — Compute statutory `T+24h` Early Warning, `T+72h` Vulnerability Notification, and `T+14d` Final Report UTC deadlines (in force since **September 11, 2026**) and export structured CSIRT/ENISA dossiers.
+3. **[Local IndexedDB Technical File Vault](https://cra.novaerp.vn/vault/?utm_source=github_repo)** — Persist release SBOMs, OpenVEX statements, and conformity snapshots strictly in local browser storage with zero cloud upload of proprietary source trees.
+4. **[Annex III / IV Product Classification Wizard](https://cra.novaerp.vn/classifier/?utm_source=github_repo)** — Determine Default (Module A Self-Assessment) vs Important Class I vs Important Class II vs Critical Annex IV conformity routes.
+5. **[Continuous CISA KEV & EPSS Alerts (`$19/mo` API Key)](https://cve.novaerp.vn/alerts/?utm_source=github_repo)** — Unlock 10,000-package CI scans, webhook KEV alerts, and SOC 2 / NIS2 / CRA CSV exports.
+6. **[EU CRA Engineering Playbooks](https://cra.novaerp.vn/guides/?utm_source=github_repo)** · **[EN](https://cra.novaerp.vn/en/?utm_source=github_repo)** · **[DE](https://cra.novaerp.vn/de/?utm_source=github_repo)** · **[FR](https://cra.novaerp.vn/fr/?utm_source=github_repo)**
+
+---
+
+## Included Open Datasets & Templates
+
+- [`action.yml`](./action.yml) & [`scripts/cra-gate.mjs`](./scripts/cra-gate.mjs) — Reusable composite GitHub Action (`node --test tests/cra-gate.test.mjs`).
 - [`data/eu-cra-2024-2847-categories.json`](./data/eu-cra-2024-2847-categories.json) — Structured JSON of 25 EU CRA product categories, legal references, and engineering checklists.
 - [`templates/sample-openvex-0.2.0.json`](./templates/sample-openvex-0.2.0.json) — Valid OpenVEX v0.2.0 statement template for EU CRA technical files.
 
-## EU CRA Classification Matrix
+## EU CRA Classification Matrix (Regulation (EU) 2024/2847)
 
 | Tier | Category / Requirement | Legal Reference | Conformity Path |
 | :--- | :--- | :--- | :--- |
-| `DEFAULT` | [Default Products with Digital Elements (General Hardware & Software)](https://cra.novaerp.vn/en/cra/default-products-with-digital-elements/) | Regulation (EU) 2024/2847 Art. 3(1) & Art. 32(1) | Self-Assessment (Module A) |
-| `CLASS-I` | [Identity Management Systems & Privileged Access Management (PAM)](https://cra.novaerp.vn/en/cra/identity-management-pam/) | Regulation (EU) 2024/2847 Annex III Class I (1) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Standalone and Embedded Browsers](https://cra.novaerp.vn/en/cra/standalone-embedded-browsers/) | Regulation (EU) 2024/2847 Annex III Class I (2) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Password Managers & Credential Vaults](https://cra.novaerp.vn/en/cra/password-managers/) | Regulation (EU) 2024/2847 Annex III Class I (3) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Software for Searching, Removing, or Quarantining Malicious Software](https://cra.novaerp.vn/en/cra/malware-detection-removal-software/) | Regulation (EU) 2024/2847 Annex III Class I (4) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Virtual Private Network (VPN) Products](https://cra.novaerp.vn/en/cra/vpn-products/) | Regulation (EU) 2024/2847 Annex III Class I (5) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Network Management Systems (NMS)](https://cra.novaerp.vn/en/cra/network-management-systems/) | Regulation (EU) 2024/2847 Annex III Class I (6) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Security Information and Event Management (SIEM) Systems](https://cra.novaerp.vn/en/cra/siem-systems/) | Regulation (EU) 2024/2847 Annex III Class I (7) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Boot Managers & Secure Bootloaders](https://cra.novaerp.vn/en/cra/boot-managers/) | Regulation (EU) 2024/2847 Annex III Class I (8) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Public Key Infrastructure (PKI) & Digital Certificate Issuance Software](https://cra.novaerp.vn/en/cra/pki-digital-certificate-issuance/) | Regulation (EU) 2024/2847 Annex III Class I (9) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Physical and Virtual Network Interfaces](https://cra.novaerp.vn/en/cra/physical-virtual-network-interfaces/) | Regulation (EU) 2024/2847 Annex III Class I (10) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Operating Systems (Desktop, Server, Mobile & Embedded OS)](https://cra.novaerp.vn/en/cra/operating-systems/) | Regulation (EU) 2024/2847 Annex III Class I (11) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-I` | [Routers, Modems, Switches & Microcontrollers/ASICs/FPGAs with Security Functionalities](https://cra.novaerp.vn/en/cra/routers-modems-switches-security-chips/) | Regulation (EU) 2024/2847 Annex III Class I (12) & Art. 32(2) | Harmonised Std or Notified Body |
-| `CLASS-II` | [Hypervisors and Container Runtime Systems](https://cra.novaerp.vn/en/cra/hypervisors-container-runtime-systems/) | Regulation (EU) 2024/2847 Annex III Class II (1) & Art. 32(3) | Harmonised Std or Notified Body |
-| `CLASS-II` | [Firewalls, Intrusion Detection and Prevention Systems (IDS/IPS)](https://cra.novaerp.vn/en/cra/firewalls-ids-ips/) | Regulation (EU) 2024/2847 Annex III Class II (2) & Art. 32(3) | Harmonised Std or Notified Body |
-| `CLASS-II` | [Tamper-Resistant Microprocessors](https://cra.novaerp.vn/en/cra/tamper-resistant-microprocessors/) | Regulation (EU) 2024/2847 Annex III Class II (3) & Art. 32(3) | Harmonised Std or Notified Body |
-| `CLASS-II` | [Tamper-Resistant Microcontrollers](https://cra.novaerp.vn/en/cra/tamper-resistant-microcontrollers/) | Regulation (EU) 2024/2847 Annex III Class II (4) & Art. 32(3) | Harmonised Std or Notified Body |
-| `CRITICAL` | [Hardware Devices with Security Boxes (HSMs & Hardware Crypto Appliances)](https://cra.novaerp.vn/en/cra/hardware-devices-security-boxes-hsm/) | Regulation (EU) 2024/2847 Annex IV (1) & Art. 32(4) | Harmonised Std or Notified Body |
-| `CRITICAL` | [Smart Meter Gateways & Devices for Advanced Security Purposes](https://cra.novaerp.vn/en/cra/smart-meter-gateways-advanced-security-devices/) | Regulation (EU) 2024/2847 Annex IV (2) & Art. 32(4) | Harmonised Std or Notified Body |
-| `CRITICAL` | [Smartcards or Similar Devices, Including Secure Elements](https://cra.novaerp.vn/en/cra/smartcards-secure-elements/) | Regulation (EU) 2024/2847 Annex IV (3) & Art. 32(4) | Harmonised Std or Notified Body |
-| `ANNEX-I` | [Machine-Readable SBOM Generation (CycloneDX 1.5 / SPDX 2.3)](https://cra.novaerp.vn/en/cra/annex-i-sbom-machine-readable/) | Regulation (EU) 2024/2847 Annex I Part II (1) | Self-Assessment (Module A) |
-| `ANNEX-I` | [Secure-by-Default Configuration & Factory Reset Controls](https://cra.novaerp.vn/en/cra/annex-i-secure-by-default-configuration/) | Regulation (EU) 2024/2847 Annex I Part I (2)(b)–(f) | Self-Assessment (Module A) |
-| `ANNEX-I` | [Automatic Security Updates & Prompt Patch Distribution](https://cra.novaerp.vn/en/cra/annex-i-automated-security-updates/) | Regulation (EU) 2024/2847 Annex I Part I (2)(c) & Part II (2)/(7) | Self-Assessment (Module A) |
-| `ANNEX-I` | [Vulnerability Handling, CVD Policy & OpenVEX Triage](https://cra.novaerp.vn/en/cra/annex-i-vulnerability-handling-vd-policy/) | Regulation (EU) 2024/2847 Annex I Part II (3)–(6) & (8) | Self-Assessment (Module A) |
-| `ANNEX-I` | [ENISA & CSIRT 24h Early Warning Reporting (Article 14)](https://cra.novaerp.vn/en/cra/article-14-enisa-24h-reporting/) | Regulation (EU) 2024/2847 Article 14(1)–(8) | Self-Assessment (Module A) |
+| `DEFAULT` | [Default Products with Digital Elements (General Hardware & Software)](https://cra.novaerp.vn/en/cra/default-products-with-digital-elements/?utm_source=github_repo) | Regulation (EU) 2024/2847 Art. 3(1) & Art. 32(1) | Self-Assessment (Module A) |
+| `CLASS-I` | [Identity Management Systems & Privileged Access Management (PAM)](https://cra.novaerp.vn/en/cra/identity-management-pam/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (1) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Standalone and Embedded Browsers](https://cra.novaerp.vn/en/cra/standalone-embedded-browsers/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (2) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Password Managers & Credential Vaults](https://cra.novaerp.vn/en/cra/password-managers/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (3) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Software for Searching, Removing, or Quarantining Malicious Software](https://cra.novaerp.vn/en/cra/malware-detection-removal-software/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (4) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Virtual Private Network (VPN) Products](https://cra.novaerp.vn/en/cra/vpn-products/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (5) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Network Management Systems (NMS)](https://cra.novaerp.vn/en/cra/network-management-systems/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (6) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Security Information and Event Management (SIEM) Systems](https://cra.novaerp.vn/en/cra/siem-systems/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (7) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Boot Managers & Secure Bootloaders](https://cra.novaerp.vn/en/cra/boot-managers/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (8) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Public Key Infrastructure (PKI) & Digital Certificate Issuance Software](https://cra.novaerp.vn/en/cra/pki-digital-certificate-issuance/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (9) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Physical and Virtual Network Interfaces](https://cra.novaerp.vn/en/cra/physical-virtual-network-interfaces/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (10) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Operating Systems (Desktop, Server, Mobile & Embedded OS)](https://cra.novaerp.vn/en/cra/operating-systems/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (11) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-I` | [Routers, Modems, Switches & Microcontrollers/ASICs/FPGAs with Security Functionalities](https://cra.novaerp.vn/en/cra/routers-modems-switches-security-chips/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class I (12) & Art. 32(2) | Harmonised Std or Notified Body |
+| `CLASS-II` | [Hypervisors and Container Runtime Systems](https://cra.novaerp.vn/en/cra/hypervisors-container-runtime-systems/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class II (1) & Art. 32(3) | Harmonised Std or Notified Body |
+| `CLASS-II` | [Firewalls, Intrusion Detection and Prevention Systems (IDS/IPS)](https://cra.novaerp.vn/en/cra/firewalls-ids-ips/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class II (2) & Art. 32(3) | Harmonised Std or Notified Body |
+| `CLASS-II` | [Tamper-Resistant Microprocessors](https://cra.novaerp.vn/en/cra/tamper-resistant-microprocessors/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class II (3) & Art. 32(3) | Harmonised Std or Notified Body |
+| `CLASS-II` | [Tamper-Resistant Microcontrollers](https://cra.novaerp.vn/en/cra/tamper-resistant-microcontrollers/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex III Class II (4) & Art. 32(3) | Harmonised Std or Notified Body |
+| `CRITICAL` | [Hardware Devices with Security Boxes (HSMs & Hardware Crypto Appliances)](https://cra.novaerp.vn/en/cra/hardware-devices-security-boxes-hsm/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex IV (1) & Art. 32(4) | Harmonised Std or Notified Body |
+| `CRITICAL` | [Smart Meter Gateways & Devices for Advanced Security Purposes](https://cra.novaerp.vn/en/cra/smart-meter-gateways-advanced-security-devices/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex IV (2) & Art. 32(4) | Harmonised Std or Notified Body |
+| `CRITICAL` | [Smartcards or Similar Devices, Including Secure Elements](https://cra.novaerp.vn/en/cra/smartcards-secure-elements/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex IV (3) & Art. 32(4) | Harmonised Std or Notified Body |
+| `ANNEX-I` | [Machine-Readable SBOM Generation (CycloneDX 1.5 / SPDX 2.3)](https://cra.novaerp.vn/en/cra/annex-i-sbom-machine-readable/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex I Part II (1) | Self-Assessment (Module A) |
+| `ANNEX-I` | [Secure-by-Default Configuration & Factory Reset Controls](https://cra.novaerp.vn/en/cra/annex-i-secure-by-default-configuration/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex I Part I (2)(b)–(f) | Self-Assessment (Module A) |
+| `ANNEX-I` | [Automatic Security Updates & Prompt Patch Distribution](https://cra.novaerp.vn/en/cra/annex-i-automated-security-updates/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex I Part I (2)(c) & Part II (2)/(7) | Self-Assessment (Module A) |
+| `ANNEX-I` | [Vulnerability Handling, CVD Policy & OpenVEX Triage](https://cra.novaerp.vn/en/cra/annex-i-vulnerability-handling-vd-policy/?utm_source=github_repo) | Regulation (EU) 2024/2847 Annex I Part II (3)–(6) & (8) | Self-Assessment (Module A) |
+| `ANNEX-I` | [ENISA & CSIRT 24h Early Warning Reporting (Article 14)](https://cra.novaerp.vn/en/cra/article-14-enisa-24h-reporting/?utm_source=github_repo) | Regulation (EU) 2024/2847 Article 14(1)–(8) | Self-Assessment (Module A) |
 
 ## License
 
-MIT
+[MIT](./LICENSE) — © 2026 [CRAGate](https://cra.novaerp.vn/?utm_source=github_repo)

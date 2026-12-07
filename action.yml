@@ -1,0 +1,66 @@
+name: "EU CRA Gate — SBOM, CISA KEV & OpenVEX 0.2.0"
+description: "EU Cyber Resilience Act (2024/2847) SBOM scanner, CISA KEV/EPSS CI gate, OpenVEX v0.2.0 & Article 14 ENISA summary."
+author: "CRAGate"
+
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  manifest-path:
+    description: "Path to package.json, package-lock.json, requirements.txt, CycloneDX JSON, go.mod, comma-separated paths, or 'auto'."
+    required: false
+    default: "package.json"
+  product-name:
+    description: "Product with digital elements identifier for OpenVEX v0.2.0 & EU CRA Annex VII technical file."
+    required: false
+    default: ${{ github.repository }}
+  fail-on-kev:
+    description: "Exit non-zero (fail CI gate) when one or more active CISA KEV vulnerabilities are detected."
+    required: false
+    default: "true"
+  max-epss:
+    description: "Maximum permitted FIRST EPSS 30-day exploitation probability (0.00 to 1.00). Findings above max-epss fail the gate (set '1.0' for warn-only)."
+    required: false
+    default: "0.50"
+  openvex-output:
+    description: "Output file path for the generated OpenVEX v0.2.0 JSON document."
+    required: false
+    default: "cra-openvex.json"
+  api-key:
+    description: "Optional Polar Pro license key to scan up to 10,000 packages per manifest (free tier scans up to 25 packages)."
+    required: false
+    default: ""
+
+outputs:
+  openvex-path:
+    description: "Path to the generated OpenVEX v0.2.0 JSON artifact."
+    value: ${{ steps.cra_gate.outputs.openvex-path }}
+  findings-count:
+    description: "Total deduplicated CVE findings matched across the scanned manifest(s)."
+    value: ${{ steps.cra_gate.outputs.findings-count }}
+  kev-count:
+    description: "Number of matched findings in the CISA Known Exploited Vulnerabilities (KEV) catalog."
+    value: ${{ steps.cra_gate.outputs.kev-count }}
+  high-epss-count:
+    description: "Number of matched findings exceeding the max-epss threshold."
+    value: ${{ steps.cra_gate.outputs.high-epss-count }}
+  enisa-article14-triggered:
+    description: "'true' if active CISA KEV findings require EU CRA Article 14(2)(a) 24-hour ENISA early warning assessment."
+    value: ${{ steps.cra_gate.outputs.enisa-article14-triggered }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run EU CRA SBOM, CISA KEV & OpenVEX 0.2.0 Compliance Gate
+      id: cra_gate
+      shell: bash
+      env:
+        INPUT_MANIFEST_PATH: ${{ inputs.manifest-path }}
+        INPUT_PRODUCT_NAME: ${{ inputs.product-name }}
+        INPUT_FAIL_ON_KEV: ${{ inputs.fail-on-kev }}
+        INPUT_MAX_EPSS: ${{ inputs.max-epss }}
+        INPUT_OPENVEX_OUTPUT: ${{ inputs.openvex-output }}
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        CRA_ACTION_PATH: ${{ github.action_path }}
+      run: node "${CRA_ACTION_PATH}/scripts/cra-gate.mjs"
