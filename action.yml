@@ -1,5 +1,5 @@
-name: "EU CRA Gate — SBOM, CISA KEV & OpenVEX 0.2.0"
-description: "EU Cyber Resilience Act (2024/2847) SBOM scanner, CISA KEV/EPSS CI gate, OpenVEX v0.2.0 & Article 14 ENISA summary."
+name: "EU CRA Gate — SBOM, OpenVEX 0.2.0 & CSAF 2.0"
+description: "EU Cyber Resilience Act (2024/2847) SBOM scanner, CISA KEV/EPSS gate, OpenVEX v0.2.0, OASIS CSAF 2.0 & ENISA Art. 14 summary."
 author: "CRAGate"
 
 branding:
@@ -27,6 +27,10 @@ inputs:
     description: "Output file path for the generated OpenVEX v0.2.0 JSON document."
     required: false
     default: "cra-openvex.json"
+  csaf-output:
+    description: "Optional output file path for a BSI TR-03183-2 compatible OASIS CSAF 2.0 csaf_vex JSON document (e.g. cra-csaf-vex.json)."
+    required: false
+    default: ""
   api-key:
     description: "Optional Polar Pro license key to scan up to 10,000 packages per manifest (free tier scans up to 25 packages)."
     required: false
@@ -36,6 +40,9 @@ outputs:
   openvex-path:
     description: "Path to the generated OpenVEX v0.2.0 JSON artifact."
     value: ${{ steps.cra_gate.outputs.openvex-path }}
+  csaf-path:
+    description: "Path to the generated OASIS CSAF 2.0 csaf_vex JSON artifact (when csaf-output is set)."
+    value: ${{ steps.cra_gate.outputs.csaf-path }}
   findings-count:
     description: "Total deduplicated CVE findings matched across the scanned manifest(s)."
     value: ${{ steps.cra_gate.outputs.findings-count }}
@@ -61,6 +68,7 @@ runs:
         INPUT_FAIL_ON_KEV: ${{ inputs.fail-on-kev }}
         INPUT_MAX_EPSS: ${{ inputs.max-epss }}
         INPUT_OPENVEX_OUTPUT: ${{ inputs.openvex-output }}
+        INPUT_CSAF_OUTPUT: ${{ inputs.csaf-output }}
         INPUT_API_KEY: ${{ inputs.api-key }}
         CRA_ACTION_PATH: ${{ github.action_path }}
       run: node "${CRA_ACTION_PATH}/scripts/cra-gate.mjs"

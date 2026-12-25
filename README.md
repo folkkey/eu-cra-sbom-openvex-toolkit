@@ -1,7 +1,8 @@
-# EU CRA Gate — SBOM, CISA KEV & OpenVEX v0.2.0 GitHub Action + Annex III/IV Dataset
+# EU CRA Gate — SBOM, OpenVEX v0.2.0 & OASIS CSAF 2.0 GitHub Action + Annex III/IV Dataset
 
-[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-folkkey%2Feu--cra--sbom--openvex--toolkit%40v1-2563eb?logo=githubactions&logoColor=white)](https://github.com/folkkey/eu-cra-sbom-openvex-toolkit/releases/tag/v1.0.0)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-folkkey%2Feu--cra--sbom--openvex--toolkit%40v1-2563eb?logo=githubactions&logoColor=white)](https://github.com/folkkey/eu-cra-sbom-openvex-toolkit/releases/tag/v1.1.0)
 [![OpenVEX](https://img.shields.io/badge/OpenVEX-v0.2.0-0f766e)](https://openvex.dev/)
+[![OASIS CSAF](https://img.shields.io/badge/OASIS%20CSAF-2.0%20csaf__vex-0369a1)](https://cra.novaerp.vn/openvex-generator/?utm_source=github_repo)
 [![EU CRA](https://img.shields.io/badge/Regulation%20(EU)-2024%2F2847-1d4ed8)](https://cra.novaerp.vn/?utm_source=github_repo)
 [![PyPI: cragate](https://img.shields.io/pypi/v/cragate?logo=pypi&label=pypi%3A%20cragate)](https://pypi.org/project/cragate/)
 [![npm CLI](https://img.shields.io/npm/v/exploitfirst-sbom-guard?logo=npm&label=npx%20CLI)](https://www.npmjs.com/package/exploitfirst-sbom-guard)
@@ -10,10 +11,10 @@
 
 Drop-in **EU Cyber Resilience Act (Regulation (EU) 2024/2847)** reusable GitHub Action (`@v1`), spec-compliant **OpenVEX v0.2.0** generator, and open JSON dataset of all **25 EU CRA Annex III / IV product tiers & Annex I controls**, maintained by **[CRAGate](https://cra.novaerp.vn/?utm_source=github_repo)**.
 
-- **Automated OpenVEX v0.2.0 Technical File Artifact:** Parses `package.json`, `package-lock.json` (v1/v2/v3 -> CycloneDX 1.5), `requirements.txt`, CycloneDX JSON, or `go.mod` and emits a timestamped `cra-openvex.json` statement file ready for **EU CRA Annex VII** technical documentation archives.
-- **Article 14 ENISA 24-Hour Early Warning Gate:** Screens components against **420,400+ CVEs**, **1,814+ CISA Known Exploited Vulnerabilities (KEV)**, **FIRST EPSS 30-day probabilities**, and **47,000+ OSV fixed versions** — blocking merges when active CISA KEVs or high-EPSS vulnerabilities threaten EU CRA **Annex I Part I (2)(a)** & **Article 14** compliance (mandatory 24h ENISA reporting active since **September 11, 2026**).
-- **Strictly Zero-PoC:** Outputs defensive patch targets, PURL subcomponents, OpenVEX `action_statement` guidance, and statutory compliance summaries only.
-- **Browser-Local Studio & `$29` Pro Vault:** Need air-gapped browser-RAM SBOM/OpenVEX generation, Annex VII Technical File snapshots, or **ENISA Article 14 24h / 72h / 14d Dossiers** without uploading private manifests? Open **[cra.novaerp.vn](https://cra.novaerp.vn/?utm_source=github_repo)** (`$29` Pro Technical File Vault & ENISA 24h Dossier).
+- **Automated OpenVEX v0.2.0 & OASIS CSAF 2.0 (`csaf_vex`) Artifacts:** Parses `package.json`, `package-lock.json` (v1/v2/v3 -> CycloneDX 1.5), `requirements.txt`, CycloneDX JSON, or `go.mod` and emits a timestamped `cra-openvex.json` and optional BSI TR-03183-2 compatible `cra-csaf-vex.json` ready for **EU CRA Annex VII** technical documentation archives.
+- **Article 14 ENISA 24-Hour Early Warning Gate:** Screens components against **430,000+ CVEs**, **1,860+ CISA Known Exploited Vulnerabilities (KEV)**, **FIRST EPSS 30-day probabilities**, and **47,000+ OSV fixed versions** — blocking merges when active CISA KEVs or high-EPSS vulnerabilities threaten EU CRA **Annex I Part I (2)(a)** & **Article 14(1)–(4)** compliance (mandatory 24h ENISA reporting active since **September 11, 2026**).
+- **Strictly Zero-PoC:** Outputs defensive patch targets, PURL subcomponents, OpenVEX/CSAF `action_statement` guidance, and statutory compliance summaries only.
+- **Browser-Local Studio & `$29` Pro Vault:** Need air-gapped on-device SBOM/OpenVEX/CSAF 2.0 generation, Annex VII Technical File snapshots, or **ENISA Article 14 24h / 72h / 14d / 1-month Dossiers** without uploading private manifests? Open **[cra.novaerp.vn](https://cra.novaerp.vn/?utm_source=github_repo)** (`$29` Pro Technical File Vault & ENISA 24h Dossier).
 
 ---
 
@@ -58,6 +59,8 @@ jobs:
           fail-on-kev: "true"
           max-epss: "0.50"
           openvex-output: "cra-openvex.json"
+          # Optional BSI TR-03183-2 compatible OASIS CSAF 2.0 csaf_vex JSON export
+          csaf-output: "cra-csaf-vex.json"
           # Optional Polar Pro key (scans up to 10,000 packages per manifest)
           api-key: ${{ secrets.CRAGATE_API_KEY }}
 
@@ -83,6 +86,7 @@ jobs:
 | `fail-on-kev` | `true` | Exit non-zero (`exit 1`) when one or more active CISA KEV vulnerabilities are detected |
 | `max-epss` | `0.50` | Maximum permitted FIRST EPSS 30-day exploitation probability (`0.00`–`1.00`); set `"1.0"` for warn-only EPSS mode |
 | `openvex-output` | `cra-openvex.json` | File path for the generated spec-valid **OpenVEX v0.2.0** JSON artifact |
+| `csaf-output` | `""` | Optional file path for a BSI TR-03183-2 aligned **OASIS CSAF 2.0 `csaf_vex`** JSON artifact |
 | `api-key` | `""` | Optional Polar Pro license key (`X-Polar-License-Key`) to scan up to 10,000 packages (free tier scans 25 packages/manifest) |
 
 ### Outputs
@@ -90,6 +94,7 @@ jobs:
 | Output | Description |
 | :--- | :--- |
 | `openvex-path` | Path to the generated OpenVEX v0.2.0 JSON document |
+| `csaf-path` | Path to the generated OASIS CSAF 2.0 `csaf_vex` JSON document (when `csaf-output` is set) |
 | `findings-count` | Total deduplicated CVE findings matched across scanned manifests |
 | `kev-count` | Number of matched findings in the CISA KEV catalog |
 | `high-epss-count` | Number of matched findings exceeding `max-epss` |
@@ -125,9 +130,9 @@ Run the same Zero-PoC CISA KEV + EPSS + OSV dependency checks locally or inside 
 
 ## Browser-Local EU CRA Tools & `$29` Pro Technical File Vault
 
-1. **[CRAGate — CycloneDX 1.5 SBOM & OpenVEX v0.2.0 Studio (`$29` Pro Vault & ENISA 24h Dossier)](https://cra.novaerp.vn/?utm_source=github_repo)** — Full EU CRA compliance workspace in browser RAM.
-2. **[Standalone OpenVEX v0.2.0 Generator](https://cra.novaerp.vn/openvex-generator/?utm_source=github_repo)** & **[CycloneDX 1.5 SBOM Generator](https://cra.novaerp.vn/cyclonedx-sbom-generator/?utm_source=github_repo)** — Convert `package.json`, `package-lock.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.lock`, or `pom.xml` to CycloneDX 1.5 JSON and author `not_affected` OpenVEX v0.2.0 justifications 100% locally in browser RAM.
-3. **[ENISA Article 14 24-Hour Early Warning & 72h Notification Builder](https://cra.novaerp.vn/enisa-24h/?utm_source=github_repo)** — Compute statutory `T+24h` Early Warning, `T+72h` Vulnerability Notification, and `T+14d` Final Report UTC deadlines (in force since **September 11, 2026**) and export structured CSIRT/ENISA dossiers.
+1. **[CRAGate — CycloneDX 1.5/1.6 SBOM, OpenVEX v0.2.0 & CSAF 2.0 Studio (`$29` Pro Vault & ENISA 24h Dossier)](https://cra.novaerp.vn/?utm_source=github_repo)** — Full EU CRA compliance workspace 100% locally in your browser.
+2. **[Standalone OpenVEX v0.2.0 & OASIS CSAF 2.0 Generator](https://cra.novaerp.vn/openvex-generator/?utm_source=github_repo)** & **[CycloneDX 1.5/1.6 SBOM Generator](https://cra.novaerp.vn/cyclonedx-sbom-generator/?utm_source=github_repo)** — Convert `package.json`, `package-lock.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.lock`, or `pom.xml` to CycloneDX JSON and author `not_affected` OpenVEX v0.2.0 or CSAF 2.0 justifications 100% on-device.
+3. **[ENISA Article 14 24-Hour Early Warning & 72h Notification Builder](https://cra.novaerp.vn/enisa-24h/?utm_source=github_repo)** — Compute statutory `T+24h` Early Warning, `T+72h` Notification, `Patch+14d` Vulnerability Final Report, and **Art. 14(4)(c) 1-month Severe Incident Final Report** UTC deadlines (in force since **September 11, 2026**) and export structured CSIRT/ENISA dossiers.
 4. **[Local IndexedDB Technical File Vault](https://cra.novaerp.vn/vault/?utm_source=github_repo)** — Persist release SBOMs, OpenVEX statements, and conformity snapshots strictly in local browser storage with zero cloud upload of proprietary source trees.
 5. **[Annex III / IV Product Classification Wizard](https://cra.novaerp.vn/classifier/?utm_source=github_repo)** — Determine Default (Module A Self-Assessment) vs Important Class I vs Important Class II vs Critical Annex IV conformity routes.
 6. **[Continuous CISA KEV & EPSS Alerts (`$19/mo` API Key)](https://cve.novaerp.vn/alerts/?utm_source=github_repo)** — Unlock 10,000-package CI scans, webhook KEV alerts, and SOC 2 / NIS2 / CRA CSV exports.

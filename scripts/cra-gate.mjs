@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const ACTION_VERSION = "1.0.0";
+export const ACTION_VERSION = "1.1.0";
 export const DEFAULT_API_ENDPOINT = "https://api.novaerp.vn/cve/pro/sbom/scan";
 export const CRA_STUDIO_URL = "https://cra.novaerp.vn/?utm_source=github_action";
+export const CRA_OPENVEX_URL = "https://cra.novaerp.vn/openvex-generator/?utm_source=github_action";
 export const CRA_ENISA_24H_URL = "https://cra.novaerp.vn/enisa-24h/?utm_source=github_action";
 export const CRA_VAULT_URL = "https://cra.novaerp.vn/vault/?utm_source=github_action";
 export const CVE_ALERTS_URL = "https://cve.novaerp.vn/alerts/?utm_source=github_action";
@@ -59,6 +60,7 @@ export function parseInputs(env = process.env) {
     failOnKev: parseBoolean(getEnvInput(env, "fail-on-kev", "true"), true),
     maxEpss: parseNumber(getEnvInput(env, "max-epss", "0.50"), 0.5),
     openvexOutput: getEnvInput(env, "openvex-output", "cra-openvex.json"),
+    csafOutput: getEnvInput(env, "csaf-output", ""),
     apiKey: getEnvInput(env, "api-key", ""),
     apiEndpoint: getEnvInput(env, "api-endpoint", DEFAULT_API_ENDPOINT),
   };
@@ -585,6 +587,117 @@ export function buildOpenVexDocument({
   };
 }
 
+/**
+ * Builds a spec-compliant OASIS CSAF 2.0 csaf_vex JSON document (BSI TR-03183-2 aligned, strictly Zero-PoC).
+ */
+export function buildCsafVexDocument({
+  productName,
+  findings,
+  timestamp = new Date().toISOString(),
+  publisherName = "CRAGate Automated CI Gate",
+  trackingId = null,
+}) {
+  const slug = String(productName ?? "product")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "product";
+  const datePart = timestamp.slice(0, 10).replace(/-/g, "");
+  const id = trackingId || `CRA-VEX-${slug.toUpperCase().slice(0, 24)}-${datePart}`;
+  const productPurl = buildProductPurl(productName);
+  const rootProductId = `CSAFPID-${slug}`;
+
+  const fullProductNames = [
+    {
+      name: String(productName || "product"),
+      product_id: rootProductId,
+      product_identification_helper: { purl: productPurl },
+    },
+  ];
+  const seenProdIds = new Set([rootProductId]);
+
+  const vulnerabilities = findings.map((f, idx) => {
+    const compId = `CSAFPID-${idx + 1}-${String(f.packageName || "pkg").replace(/[^A-Za-z0-9._-]+/g, "-")}`;
+    if (!seenProdIds.has(compId)) {
+      seenProdIds.add(compId);
+      fullProductNames.push({
+        name: f.installedVersion ? `${f.packageName}@${f.installedVersion}` : f.packageName,
+        product_id: compId,
+        product_identification_helper: { purl: f.purl },
+      });
+    }
+    const patchDetails = f.fixedVersion
+      ? `Upgrade ${f.packageName} to >= ${f.fixedVersion} per EU CRA Annex I Part II(2).`
+      : `Apply vendor security update or isolate ${f.packageName} per EU CRA Annex I Part II(3).`;
+
+    return {
+      cve: f.cveId,
+      notes: [
+        {
+          category: "description",
+          text: f.summary || `Defensive triage record for ${f.cveId} affecting ${f.packageName}.`,
+        },
+      ],
+      product_status: {
+        known_affected: [rootProductId, compId],
+      },
+      remediations: [
+        {
+          category: "vendor_fix",
+          details: patchDetails,
+          product_ids: [rootProductId, compId],
+          url: f.advisoryUrl,
+        },
+      ],
+      references: [
+        {
+          category: "external",
+          summary: `ExploitFirst Zero-PoC Advisory for ${f.cveId}`,
+          url: f.advisoryUrl,
+        },
+      ],
+    };
+  });
+
+  return {
+    document: {
+      category: "csaf_vex",
+      csaf_version: "2.0",
+      title: `EU CRA CSAF 2.0 VEX Advisory — ${productName}`,
+      lang: "en",
+      publisher: {
+        category: "vendor",
+        name: publisherName,
+        namespace: "https://cra.novaerp.vn",
+      },
+      tracking: {
+        id,
+        status: "final",
+        version: "1",
+        initial_release_date: timestamp,
+        current_release_date: timestamp,
+        generator: {
+          engine: {
+            name: "EU CRA Gate GitHub Action",
+            version: ACTION_VERSION,
+          },
+          date: timestamp,
+        },
+        revision_history: [
+          {
+            date: timestamp,
+            number: "1",
+            summary: "Automated EU CRA SBOM/VEX CI compliance export.",
+          },
+        ],
+      },
+    },
+    product_tree: {
+      full_product_names: fullProductNames,
+    },
+    vulnerabilities,
+  };
+}
+
 export function evaluateCraGate({ findings, failOnKev = true, maxEpss = 0.5 }) {
   const kevFindings = findings.filter((f) => f.inCisaKev);
   const highEpssFindings =
@@ -628,6 +741,7 @@ export function buildCraSummaryMarkdown({
   lockedPackages,
   isPro,
   openvexOutput,
+  csafOutput = "",
   findings,
   gate,
   maxEpss,
@@ -635,12 +749,13 @@ export function buildCraSummaryMarkdown({
   const badge = gate.shouldFail ? "BLOCKED — ACTION REQUIRED" : "COMPLIANT / PASSED";
   const manifestList = manifestPaths.map((m) => `\`${m}\``).join(", ");
   const lines = [
-    `## EU CRA Gate — SBOM, CISA KEV & OpenVEX 0.2.0 (${badge})`,
+    `## EU CRA Gate — SBOM, OpenVEX 0.2.0 & CSAF 2.0 (${badge})`,
     "",
     `- **Product with Digital Elements:** \`${escMd(productName)}\``,
     `- **Scanned Manifest(s):** ${manifestList}`,
     `- **Components Analyzed:** ${scannedComponents} / ${totalComponents}${isPro ? " (Pro)" : " (Free tier — up to 25 packages/manifest)"}`,
     `- **OpenVEX v0.2.0 Technical File Artifact:** \`${escMd(openvexOutput)}\` (${findings.length} VEX statement${findings.length === 1 ? "" : "s"})`,
+    ...(csafOutput ? [`- **OASIS CSAF 2.0 \`csaf_vex\` Artifact:** \`${escMd(csafOutput)}\` (BSI TR-03183-2 aligned)`] : []),
     `- **Risk Signals:** **${gate.kevCount} CISA KEV** | **${gate.highEpssCount}** above \`max-epss=${maxEpss.toFixed(2)}\` | **${findings.length}** total CVE(s)`,
     "",
   ];
@@ -656,7 +771,7 @@ export function buildCraSummaryMarkdown({
   lines.push("| EU CRA Statutory Obligation | Status | Evidence / Required Engineering Action |");
   lines.push("| :--- | :--- | :--- |");
   lines.push(
-    `| **Annex I Part II (1)** — Machine-Readable SBOM & VEX | Recorded | Generated spec-valid OpenVEX v0.2.0 artifact (\`${escMd(openvexOutput)}\`). Convert or inspect interactively in [CRAGate SBOM & OpenVEX Studio](${CRA_STUDIO_URL}). |`
+    `| **Annex I Part II (1)** — Machine-Readable SBOM & VEX | Recorded | Generated spec-valid OpenVEX v0.2.0 (\`${escMd(openvexOutput)}\`)${csafOutput ? ` + OASIS CSAF 2.0 (\`${escMd(csafOutput)}\`)` : ""}. Edit or export CSAF 2.0 interactively in [CRAGate OpenVEX & CSAF Studio](${CRA_OPENVEX_URL}). |`
   );
   lines.push(
     gate.kevCount === 0
@@ -665,8 +780,8 @@ export function buildCraSummaryMarkdown({
   );
   lines.push(
     gate.article14Triggered
-      ? `| **Article 14(1)–(2)** — ENISA / CSIRT 24h Early Warning *(In force since Sept 11, 2026)* | **Triage Within 24h** | Active exploitation flagged! If reachable in production, submit **T+24h Early Warning**, **T+72h Notification**, and **T+14d Final Report** using the [ENISA 24h Early Warning Builder](${CRA_ENISA_24H_URL}). |`
-      : `| **Article 14(1)–(2)** — ENISA / CSIRT 24h Early Warning *(In force since Sept 11, 2026)* | Clear | No actively exploited CISA KEV dependencies detected. Pre-configure incident timelines at [CRAGate ENISA 24h Builder](${CRA_ENISA_24H_URL}). |`
+      ? `| **Article 14(1)–(4)** — ENISA / CSIRT Early Warning *(In force since Sept 11, 2026)* | **Triage Within 24h** | Active exploitation flagged! Submit **T+24h Early Warning**, **T+72h Notification**, and **Patch+14d Final Report** (or **1-month Final Report** under Art. 14(4)(c) for severe security incidents) via [ENISA 24h Builder](${CRA_ENISA_24H_URL}). |`
+      : `| **Article 14(1)–(4)** — ENISA / CSIRT Early Warning *(In force since Sept 11, 2026)* | Clear | No actively exploited CISA KEV dependencies detected. Pre-configure 24h/72h/14d/1-month timelines at [CRAGate ENISA 24h Builder](${CRA_ENISA_24H_URL}). |`
   );
   lines.push("");
 
@@ -832,6 +947,19 @@ export async function runCraGate({
   fs.writeFileSync(openvexAbsPath, `${JSON.stringify(openvexDoc, null, 2)}\n`, "utf8");
   log(`Wrote OpenVEX v0.2.0 technical file (${openvexDoc.statements.length} statement(s)) to ${inputs.openvexOutput}`);
 
+  let csafDoc = null;
+  if (inputs.csafOutput) {
+    csafDoc = buildCsafVexDocument({
+      productName: inputs.productName,
+      findings,
+      publisherName: authorActor,
+    });
+    const csafAbsPath = path.resolve(cwd, inputs.csafOutput);
+    fs.mkdirSync(path.dirname(csafAbsPath), { recursive: true });
+    fs.writeFileSync(csafAbsPath, `${JSON.stringify(csafDoc, null, 2)}\n`, "utf8");
+    log(`Wrote OASIS CSAF 2.0 csaf_vex artifact (${csafDoc.vulnerabilities.length} record(s)) to ${inputs.csafOutput}`);
+  }
+
   const gate = evaluateCraGate({
     findings,
     failOnKev: inputs.failOnKev,
@@ -859,6 +987,7 @@ export async function runCraGate({
     lockedPackages,
     isPro,
     openvexOutput: inputs.openvexOutput,
+    csafOutput: inputs.csafOutput,
     findings,
     gate,
     maxEpss: inputs.maxEpss,
@@ -869,6 +998,9 @@ export async function runCraGate({
   }
 
   appendOutput(env.GITHUB_OUTPUT, "openvex-path", inputs.openvexOutput);
+  if (inputs.csafOutput) {
+    appendOutput(env.GITHUB_OUTPUT, "csaf-path", inputs.csafOutput);
+  }
   appendOutput(env.GITHUB_OUTPUT, "findings-count", findings.length);
   appendOutput(env.GITHUB_OUTPUT, "kev-count", gate.kevCount);
   appendOutput(env.GITHUB_OUTPUT, "high-epss-count", gate.highEpssCount);

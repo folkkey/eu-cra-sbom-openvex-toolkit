@@ -86,6 +86,7 @@ test("writes valid OpenVEX v0.2.0, Article 14 summary, and exits 1 when fail-on-
       INPUT_FAIL_ON_KEV: "true",
       INPUT_MAX_EPSS: "0.50",
       INPUT_OPENVEX_OUTPUT: "cra-openvex.json",
+      INPUT_CSAF_OUTPUT: "cra-csaf-vex.json",
       GITHUB_STEP_SUMMARY: summaryFile,
       GITHUB_OUTPUT: outputFile,
     },
@@ -116,14 +117,24 @@ test("writes valid OpenVEX v0.2.0, Article 14 summary, and exits 1 when fail-on-
     "pkg:pypi/urllib3@1.26.4"
   );
 
+  const csaf = JSON.parse(
+    fs.readFileSync(path.join(tmpDir, "cra-csaf-vex.json"), "utf8")
+  );
+  assert.equal(csaf.document.category, "csaf_vex");
+  assert.equal(csaf.document.csaf_version, "2.0");
+  assert.equal(csaf.vulnerabilities.length, 1);
+  assert.equal(csaf.vulnerabilities[0].cve, "CVE-2024-99999");
+
   const summary = fs.readFileSync(summaryFile, "utf8");
   assert.match(summary, /Regulation \(EU\) 2024\/2847/);
   assert.match(summary, /Article 14/);
+  assert.match(summary, /1-month Final Report/);
   assert.match(summary, /https:\/\/cra\.novaerp\.vn\/\?utm_source=github_action/);
   assert.match(summary, /https:\/\/cve\.novaerp\.vn\/alerts\/\?utm_source=github_action/);
 
   const ghOutputs = fs.readFileSync(outputFile, "utf8");
   assert.match(ghOutputs, /kev-count=1/);
+  assert.match(ghOutputs, /csaf-path=cra-csaf-vex\.json/);
   assert.match(ghOutputs, /enisa-article14-triggered=true/);
 });
 
